@@ -1,8 +1,8 @@
 ###Server-side filters
 
-To define a server-side filter, 
+To use a custom server-side filter, 
 
-1. [Create a file containing the filter definition]()
+1. [Create a JSON file containing the filter definition]()
 
   ```
 {
@@ -18,4 +18,51 @@ To define a server-side filter,
 
   ```
 $curl -X PUT $SOURCE_COUCH_DB_URL$/_design/transform_service --data-binary @sample_filter_design_docs/server_side_filter_design_doc.json
+  ```
+
+3. Register the filter with the service 
+
+  ```
+cf set-env couchdb-db-copy-and-transform-service SERVER_FILTER transform_service/exclude_deleted_docs
+  ```
+
+###Client-side filters
+
+To use a custom client-side filter, 
+
+1. Create a Javascript file containing the filter definition in the application directory (or the desired subdirectory)
+
+  ```
+/*
+ * Sample client-side filter function that removes design documents from the processing pipeline.
+ * Refer to http://guide.couchdb.org/draft/notifications.html for details about the change parameter
+ * @param {Object} change - a document change that was received in the change feed
+ * @returns {Boolean} - true if the document is not a design document, false otherwise
+ */
+module.exports = function(change) {
+	if((! change) || (! change.doc) || (change.doc._id.startsWith('_design/'))) {
+		return false;
+	}
+	else {
+		return true;
+	}
+};
+  ```
+
+2. Push the updated application to Bluemix.
+
+  ```
+$ cf push --no-start
+  ```
+
+3. Register the function by defining environment variable `CLIENT_FILTER`.
+
+  ```
+$ cf set-env couchdb-db-copy-and-transform-service CLIENT_FILTER sample_filter_functions/ignore_design_documents.js
+  ```
+
+4. Start the application
+
+  ```
+$ cf start couchdb-db-copy-and-transform-service
   ```
