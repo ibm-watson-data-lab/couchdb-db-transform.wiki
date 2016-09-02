@@ -7,21 +7,36 @@ This view lists event processing documents, such as application starts:
 
 ```
 {
-  "...": "...",
-  "task_id": "3b8d84479d918efa7cb2e27ae2767260",
+  "_id": "...",
+  "_rev": "...",
+  "task_id": "9565e09ad69a3c733c4bb2954e097940",
   "record_type": "event",
   "event_type": "start",
   "data": {
     "source": {
-      "url": "https://c6421366-597-bluemix@c6421366-597-bluemix.cloudant.com/",
-      "dbname": "my_source_db"
+      "url": "https://somebody@some-couchdb-host/",
+      "dbname": "source_database"
     },
     "target": {
-      "url": "https://c6421366-597-bluemix@c6421366-597-bluemix.cloudant.com/",
-      "dbname": "my_target_db"
+      "url": "https://somebody@some-couchdb-host/",
+      "dbname": "target_database"
+    },
+    "filter": {
+      "server": {
+        "name": "transform_service/exclude_deleted_docs",
+        "definition": "function(doc, req) { if(doc._deleted) { return false; }  else { return true; }}"
+      },
+      "client": {
+        "name": "sample_filter_functions/ignore_design_documents.js",
+        "definition": "function (change) {\r\n\tif((! change) || (! change.doc) || (change.doc._id.startsWith('_design/'))) {\r\n\t\treturn false;\r\n\t}\r\n\telse {\r\n\t\treturn true;\r\n\t}\r\n}"
+      }
+    },
+    "transformer": {
+      "name": null,
+      "definition": null
     }
   },
-  "timestamp": "2016-08-29T21:57:46.627Z"
+  "timestamp": "2016-09-02T21:37:36.487Z"
 }
 ```
 
